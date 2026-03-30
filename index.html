@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude 活用トレーニング</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --macaron-pink:   #f7c5d0;
+    --macaron-mint:   #b8e8d8;
+    --macaron-lav:    #cfc5f0;
+    --macaron-peach:  #f9d8b8;
+    --macaron-sky:    #b8d8f0;
+    --macaron-yellow: #f5e8b0;
+    --pink-deep:  #a04060;
+    --mint-deep:  #2a8060;
+    --lav-deep:   #5840b0;
+    --peach-deep: #a86020;
+    --sky-deep:   #2860a0;
+    --bg:      #fdf9f6;
+    --surface: #ffffff;
+    --surface2:#faf5f0;
+    --border:  #ede8e0;
+    --border2: #ddd5c8;
+    --text:    #2e2820;
+    --text2:   #6e6058;
+    --text3:   #b0a898;
+    --accent:      #7060d8;
+    --accent-bg:   #f2f0fc;
+    --accent-text: #5040b8;
+    --success:    #2a8060;
+    --success-bg: #eaf6f0;
+    --danger:     #b84040;
+    --danger-bg:  #fdf0f0;
+    --mono:    'DM Mono', monospace;
+    --sans:    'Noto Sans JP', sans-serif;
+    --display: 'Zen Kaku Gothic New','Noto Sans JP',sans-serif;
+    --r: 14px; --rs: 8px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:14px;line-height:1.7;min-height:100vh;}
+
+  /* Header */
+  .site-header{background:linear-gradient(120deg,var(--macaron-lav) 0%,var(--macaron-pink) 55%,var(--macaron-peach) 100%);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,0.5);}
+  .site-title{font-size:14px;font-weight:700;font-family:var(--display);color:var(--lav-deep);letter-spacing:.03em;}
+  .site-badge{font-size:10px;font-weight:700;background:rgba(255,255,255,.7);color:var(--lav-deep);padding:3px 12px;border-radius:20px;letter-spacing:.06em;}
+
+  /* Tabs */
+  .tab-nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;overflow-x:auto;scrollbar-width:none;}
+  .tab-nav::-webkit-scrollbar{display:none;}
+  .tab-btn{padding:14px 18px;font-size:12px;font-weight:500;font-family:var(--sans);color:var(--text3);background:none;border:none;border-bottom:2.5px solid transparent;cursor:pointer;white-space:nowrap;transition:all .2s;}
+  .tab-btn:hover{color:var(--text2);}
+  .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+  /* Content */
+  .tab-content{display:none;padding:32px 24px;max-width:860px;margin:0 auto;}
+  .tab-content.active{display:block;}
+
+  /* Section label */
+  .sec{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin:2rem 0 .8rem;}
+  .sec:first-child{margin-top:0;}
+
+  /* Hero */
+  .hero{border-radius:var(--r);padding:32px 36px;margin-bottom:1.8rem;position:relative;overflow:hidden;}
+  .hero::after{content:'';position:absolute;bottom:-30px;right:-30px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.25);pointer-events:none;}
+  .h1{background:linear-gradient(135deg,var(--macaron-lav),var(--macaron-pink));}
+  .h2{background:linear-gradient(135deg,var(--macaron-mint),var(--macaron-sky));}
+  .h3{background:linear-gradient(135deg,var(--macaron-peach),var(--macaron-yellow));}
+  .h4{background:linear-gradient(135deg,var(--macaron-pink),var(--macaron-lav));}
+  .hero-ey{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--lav-deep);margin-bottom:10px;opacity:.8;}
+  .h2 .hero-ey{color:var(--mint-deep);} .h3 .hero-ey{color:var(--peach-deep);} .h4 .hero-ey{color:var(--pink-deep);}
+  .hero-title{font-size:24px;font-weight:700;line-height:1.5;margin-bottom:10px;font-family:var(--display);color:var(--text);}
+  .hero-body{font-size:13px;color:var(--text2);line-height:1.9;}
+
+  /* Cards */
+  .cg{display:grid;gap:12px;} .cg2{grid-template-columns:1fr 1fr;}
+  @media(max-width:600px){.cg2{grid-template-columns:1fr;}}
+  .card{border:1.5px solid var(--border);border-radius:var(--r);padding:18px 20px;transition:box-shadow .2s;}
+  .card:hover{box-shadow:0 4px 16px rgba(0,0,0,.06);}
+  .cp{border-color:var(--macaron-pink); background:linear-gradient(160deg,#fff 55%,var(--macaron-pink) 100%);}
+  .cm{border-color:var(--macaron-mint); background:linear-gradient(160deg,#fff 55%,var(--macaron-mint) 100%);}
+  .cl{border-color:var(--macaron-lav);  background:linear-gradient(160deg,#fff 55%,var(--macaron-lav)  100%);}
+  .co{border-color:var(--macaron-peach);background:linear-gradient(160deg,#fff 55%,var(--macaron-peach)100%);}
+  .cs{border-color:var(--macaron-sky);  background:linear-gradient(160deg,#fff 55%,var(--macaron-sky)  100%);}
+  .card-title{font-size:13px;font-weight:700;margin-bottom:6px;}
+  .card-body{font-size:12px;color:var(--text2);line-height:1.7;}
+  .card-gain{font-size:11px;font-weight:700;color:var(--success);margin-top:10px;}
+
+  /* Tags */
+  .tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:700;margin-left:6px;vertical-align:middle;}
+  .tm{background:var(--macaron-lav);color:var(--lav-deep);}
+  .tc{background:var(--macaron-mint);color:var(--mint-deep);}
+
+  /* MCP box */
+  .mcp-box{background:var(--accent-bg);border-left:4px solid var(--accent);border-radius:0 var(--rs) var(--rs) 0;padding:16px 20px;font-size:13px;line-height:1.9;color:var(--text2);margin:1.5rem 0;}
+  .mcp-box strong{color:var(--text);font-weight:700;}
+
+  /* BA tabs */
+  .ba-tabs{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;}
+  .ba-tab{padding:7px 18px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid var(--border2);color:var(--text2);background:var(--surface);font-family:var(--sans);transition:all .15s;}
+  .ba-tab.active{background:var(--macaron-mint);border-color:var(--macaron-mint);color:var(--mint-deep);}
+  .ba-scene{display:none;} .ba-scene.active{display:block;}
+
+  /* BA grid */
+  .bag{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem;}
+  @media(max-width:600px){.bag{grid-template-columns:1fr;}}
+  .bac{border:1.5px solid var(--border);border-radius:var(--r);padding:16px 18px;background:var(--surface);}
+  .bac.af{border-color:var(--macaron-mint);background:linear-gradient(160deg,#fff 50%,#edfaf4 100%);}
+  .bal{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px;}
+  .bal.be{color:var(--text3);} .bal.af{color:var(--mint-deep);}
+  .stp{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start;}
+  .stn{min-width:20px;height:20px;border-radius:50%;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;background:var(--surface2);color:var(--text3);flex-shrink:0;}
+  .stn.ok{background:var(--macaron-mint);color:var(--mint-deep);}
+  .stt{font-size:12px;color:var(--text2);line-height:1.6;} .stt.m{color:var(--text);font-weight:500;}
+  .pain{background:var(--surface2);border-radius:var(--rs);padding:10px 14px;font-size:12px;color:var(--text3);margin-top:8px;}
+  .gain{background:var(--success-bg);border-radius:var(--rs);padding:10px 14px;font-size:12px;color:var(--success);font-weight:700;margin-top:8px;}
+
+  /* Time */
+  .trow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem;}
+  .tcrd{border:1.5px solid var(--border);border-radius:var(--rs);padding:14px;text-align:center;background:var(--surface);}
+  .tnum{font-size:20px;font-weight:700;} .tb{color:var(--text3);} .ta{color:var(--mint-deep);}
+  .tlbl{font-size:11px;color:var(--text3);margin-top:3px;}
+
+  /* Prompt box */
+  .pb{background:var(--surface2);border-radius:var(--rs);padding:14px 16px;margin-top:1rem;border:1px solid var(--border);}
+  .pl{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--text3);text-transform:uppercase;margin-bottom:8px;}
+  .pt{font-size:12px;font-family:var(--mono);color:var(--text);line-height:1.9;background:var(--surface);border-radius:6px;padding:12px 14px;border:1px solid var(--border);}
+
+  /* Stage bar */
+  .sbar{display:grid;grid-template-columns:repeat(4,1fr);border-radius:var(--r);overflow:hidden;border:1.5px solid var(--border);margin-bottom:1.5rem;background:var(--surface);}
+  .sbtn{padding:11px 6px;text-align:center;font-size:11px;font-weight:500;cursor:pointer;color:var(--text3);background:var(--surface);border:none;font-family:var(--sans);border-right:1px solid var(--border);transition:all .15s;}
+  .sbtn:last-child{border-right:none;}
+  .sbtn.active{background:var(--macaron-peach);color:var(--peach-deep);font-weight:700;}
+  .sp{display:none;} .sp.active{display:block;}
+
+  /* Excel */
+  .xt{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:1rem;border-radius:var(--rs);overflow:hidden;}
+  .xt th{background:var(--macaron-yellow);color:var(--text2);padding:8px 14px;text-align:left;font-weight:700;border:1px solid var(--border);}
+  .xt td{padding:8px 14px;border:1px solid var(--border);background:var(--surface);}
+  .xt .n{text-align:right;font-family:var(--mono);font-size:11px;}
+  .xt .ng{color:var(--danger);} .xt .ps{color:var(--success);}
+  .note{font-size:12px;color:var(--text3);font-style:italic;margin-top:4px;}
+
+  /* KPI */
+  .kr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.2rem;}
+  .kpi{border-radius:var(--rs);padding:14px 16px;}
+  .k1{background:var(--macaron-mint);} .k2{background:var(--macaron-pink);} .k3{background:var(--macaron-yellow);}
+  .kn{font-size:22px;font-weight:700;}
+  .k1 .kn{color:var(--mint-deep);} .k2 .kn{color:var(--pink-deep);} .k3 .kn{color:var(--peach-deep);}
+  .kl{font-size:11px;color:var(--text2);margin-top:2px;}
+
+  /* Bars */
+  .br{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .bm{font-size:11px;color:var(--text2);width:28px;text-align:right;flex-shrink:0;}
+  .bbg{flex:1;height:26px;background:var(--surface2);border-radius:6px;overflow:hidden;border:1px solid var(--border);}
+  .bf{height:100%;border-radius:6px;display:flex;align-items:center;padding:0 10px;}
+  .bv{font-size:11px;font-weight:700;white-space:nowrap;}
+  .bg{background:var(--macaron-mint);} .bv.g{color:var(--mint-deep);}
+  .bw{background:var(--macaron-yellow);} .bv.w{color:var(--peach-deep);}
+  .bd{background:var(--macaron-pink);} .bv.d{color:var(--pink-deep);}
+
+  /* Chat */
+  .cw{border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;}
+  .ch{background:var(--macaron-lav);padding:10px 16px;font-size:12px;font-weight:700;color:var(--lav-deep);border-bottom:1px solid rgba(0,0,0,.06);}
+  .cb{padding:16px;display:flex;flex-direction:column;gap:14px;background:var(--surface);}
+  .msg{display:flex;gap:10px;align-items:flex-start;}
+  .msg.u{flex-direction:row-reverse;}
+  .av{width:30px;height:30px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .av.c{background:var(--macaron-lav);color:var(--lav-deep);}
+  .av.u{background:var(--macaron-peach);color:var(--peach-deep);}
+  .bub{max-width:82%;font-size:12px;line-height:1.8;padding:10px 14px;border-radius:12px;}
+  .bub.c{background:var(--surface2);color:var(--text);border-radius:4px 12px 12px 12px;border:1px solid var(--border);}
+  .bub.u{background:var(--macaron-peach);color:var(--peach-deep);border-radius:12px 4px 12px 12px;}
+
+  /* Action */
+  .ag{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media(max-width:600px){.ag{grid-template-columns:1fr;}}
+  .ac{border:1.5px solid var(--border);border-radius:var(--r);padding:14px 16px;background:var(--surface);}
+  .ac:nth-child(1){border-color:var(--macaron-mint);background:linear-gradient(160deg,#fff 60%,#edfaf4 100%);}
+  .ac:nth-child(2){border-color:var(--macaron-sky); background:linear-gradient(160deg,#fff 60%,#edf4fb 100%);}
+  .ac:nth-child(3){border-color:var(--macaron-lav); background:linear-gradient(160deg,#fff 60%,#f4f0fe 100%);}
+  .ac:nth-child(4){border-color:var(--macaron-peach);background:linear-gradient(160deg,#fff 60%,#fef6ec 100%);}
+  .at{font-size:13px;font-weight:700;margin-bottom:4px;}
+  .ab{font-size:12px;color:var(--text2);line-height:1.6;}
+
+  /* Prompt templates */
+  .ptg{display:flex;flex-direction:column;gap:14px;}
+  .ptc{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;}
+  .pth{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .ptg .ptc:nth-child(1) .pth{background:var(--macaron-mint);}
+  .ptg .ptc:nth-child(2) .pth{background:var(--macaron-sky);}
+  .ptg .ptc:nth-child(3) .pth{background:var(--macaron-lav);}
+  .ptg .ptc:nth-child(4) .pth{background:var(--macaron-peach);}
+  .ptg .ptc:nth-child(5) .pth{background:var(--macaron-pink);}
+  .ptg .ptc:nth-child(6) .pth{background:var(--macaron-yellow);}
+  .pttl{font-size:13px;font-weight:700;color:var(--text);}
+  .ptcat{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);}
+  .ptb{padding:16px 18px;}
+  .ptsc{font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.6;}
+  .ptp{background:#f7f4f0;border:1.5px solid var(--border2);border-radius:var(--rs);padding:14px 16px;font-family:var(--mono);font-size:12px;line-height:1.9;color:var(--text);position:relative;}
+  .cpbtn{position:absolute;top:10px;right:10px;font-size:10px;font-weight:700;background:var(--macaron-lav);border:none;color:var(--lav-deep);padding:3px 10px;border-radius:4px;cursor:pointer;font-family:var(--sans);transition:all .15s;}
+  .cpbtn:hover{background:var(--macaron-pink);color:var(--pink-deep);}
+  .cpbtn.done{background:var(--macaron-mint);color:var(--mint-deep);}
+  .pttip{font-size:11px;color:var(--text3);margin-top:10px;line-height:1.6;}
+  .pttip::before{content:'💡 ';}
+
+  /* Nav */
+  .navr{display:flex;justify-content:flex-end;margin-top:1.2rem;}
+  .navb{font-size:12px;padding:8px 20px;border-radius:20px;border:1.5px solid var(--macaron-lav);cursor:pointer;background:var(--macaron-lav);color:var(--lav-deep);font-family:var(--sans);font-weight:700;transition:all .15s;}
+  .navb:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+  .foot{font-size:11px;color:var(--text3);border-top:1px solid var(--border);padding-top:1rem;margin-top:2rem;line-height:1.7;}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-title">Claude 活用トレーニング</div>
+  <div class="site-badge">TBBS Internal</div>
+</header>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('s1',this)">Session 1　AIツールの差を知る</button>
+  <button class="tab-btn" onclick="showTab('s2',this)">Session 2　Confluence連携</button>
+  <button class="tab-btn" onclick="showTab('s3',this)">Session 3　ダッシュボード×AI対話</button>
+  <button class="tab-btn" onclick="showTab('s4',this)">Session 4　プロンプト集</button>
+</nav>
+
+<!-- S1 -->
+<div class="tab-content active" id="s1">
+  <div class="hero h1">
+    <div class="hero-ey">Session 1</div>
+    <div class="hero-title">「なんとなく使う」から<br>「深く使う」へ</div>
+    <div class="hero-body">ChatGPTで毎日仕事をしている。それは正しい出発点。<br>Claudeを加えると、何が・どこで・なぜ変わるのかを理解する。</div>
+  </div>
+
+  <div class="sec">市場データ・売上分析</div>
+  <div class="cg cg2">
+    <div class="card cm">
+      <div class="card-title">数字の「なぜ」を一緒に考える</div>
+      <div class="card-body">「3月だけ落ちた理由は？」——グラフを見せながら対話すると、仮説を複数提示し、見落としている視点まで指摘してくれる。</div>
+      <div class="card-gain">→ 分析が「作業」から「思考」に変わる</div>
+    </div>
+    <div class="card cl">
+      <div class="card-title">過去データと紐づけて見る <span class="tag tm">MCP</span></div>
+      <div class="card-body">Confluenceに保存した過去レポートをClaudeが直接参照。「昨年同月比でどうか」を毎回コピペせずに問える。</div>
+      <div class="card-gain">→ 比較分析の準備時間がほぼゼロに</div>
+    </div>
+  </div>
+
+  <div class="sec">企画・クリエイティブワーク</div>
+  <div class="cg cg2">
+    <div class="card cp">
+      <div class="card-title">企画の「壁打ち相手」になる</div>
+      <div class="card-body">骨子を投げると、賛成するだけでなく「この前提は本当か」「別のアプローチもある」と返してくる。批判的思考パートナーとして使える。</div>
+      <div class="card-gain">→ 一人で考えるより企画の精度が上がる</div>
+    </div>
+    <div class="card cs">
+      <div class="card-title">長い資料を丸ごと読み込む</div>
+      <div class="card-body">50ページの市場調査も、複数のPDFも一度に処理。「この調査を踏まえて企画書の第2章を書いて」が一発でできる。</div>
+      <div class="card-gain">→ インプットから企画への変換が速くなる</div>
+    </div>
+    <div class="card co">
+      <div class="card-title">過去の成功企画を参照して新規提案 <span class="tag tm">MCP</span></div>
+      <div class="card-body">「去年ヒットしたSKUの企画構造と同じパターンで」——Confluenceの過去資料をClaudeが自分で取りに行き、構造を踏まえた提案を返す。</div>
+      <div class="card-gain">→ 社内の知見が自動でつながる</div>
+    </div>
+    <div class="card cm">
+      <div class="card-title">本社向け文書のトーンを整える</div>
+      <div class="card-body">「もっと戦略的に聞こえる表現に」「日本語として自然にしてほしい」——細かいニュアンスの指示に忠実に応える。</div>
+      <div class="card-gain">→ 文書品質が安定して上がる</div>
+    </div>
+  </div>
+
+  <div class="mcp-box">
+    <strong>MCPって何？</strong>——一言で言うと「AIが自分で社内の棚を見に行ける仕組み」です。<br>
+    これまでのAIは、資料を<strong>自分で持ち込まないと</strong>答えられなかった。<br>
+    MCPがあると、ClaudeはConfluenceやデータに<strong>自分でアクセスして</strong>答えを作る。<br>
+    呼べば動く<strong>「記憶を持った同僚」</strong>に近い感覚になります。
+  </div>
+  <p class="foot">※ MCP（Model Context Protocol）はAnthropicが2024年に提唱したオープン標準。Confluence・Jira・Google Workspaceなど主要ツールへの接続に対応。ChatGPTやGeminiも対応しつつあるが、エコシステムの充実度と実績でClaudeが先行している。</p>
+</div>
+
+<!-- S2 -->
+<div class="tab-content" id="s2">
+  <div class="hero h2">
+    <div class="hero-ey">Session 2</div>
+    <div class="hero-title">Claudeに「社内の記憶」を<br>持たせる</div>
+    <div class="hero-body">Confluenceと連携すると、Claudeは「自社の事情を知っているAI」に変わる。<br>3つの業務シーンで、Before / Afterを体感する。</div>
+  </div>
+
+  <div class="ba-tabs">
+    <button class="ba-tab active" onclick="showScene('report',this)">月次報告書の作成</button>
+    <button class="ba-tab" onclick="showScene('meeting',this)">会議前の情報収集</button>
+    <button class="ba-tab" onclick="showScene('plan',this)">新企画の立案</button>
+  </div>
+
+  <div class="ba-scene active" id="ba-report">
+    <div class="trow">
+      <div class="tcrd"><div class="tnum tb">60〜90分</div><div class="tlbl">これまでの所要時間</div></div>
+      <div class="tcrd"><div class="tnum ta">15〜20分</div><div class="tlbl">Claudeを使った場合</div></div>
+    </div>
+    <div class="bag">
+      <div class="bac">
+        <div class="bal be">Before — これまで</div>
+        <div class="stp"><div class="stn">1</div><div class="stt">先月の報告書をConfluenceで探す（どこだっけ…）</div></div>
+        <div class="stp"><div class="stn">2</div><div class="stt">今月の売上データをExcelで開き、コピー</div></div>
+        <div class="stp"><div class="stn">3</div><div class="stt">ChatGPTに先月分＋今月分を貼り付けて「報告書を書いて」</div></div>
+        <div class="stp"><div class="stn">4</div><div class="stt">出てきた文章を手直し、フォーマット調整</div></div>
+        <div class="stp"><div class="stn">5</div><div class="stt">Confluenceにアップ</div></div>
+        <div class="pain">毎月同じ作業を繰り返している。「先月と比べて」という文脈を自分で準備しなければならない。</div>
+      </div>
+      <div class="bac af">
+        <div class="bal af">After — Claudeで</div>
+        <div class="stp"><div class="stn ok">1</div><div class="stt m">今月のExcelをClaudeに渡す</div></div>
+        <div class="stp"><div class="stn ok">2</div><div class="stt m">「先月と比較して月次報告書を作って」と一言</div></div>
+        <div class="stp"><div class="stn ok">3</div><div class="stt m">ClaudeがConfluenceから先月のページを自動取得・比較して報告書を生成</div></div>
+        <div class="stp"><div class="stn ok">4</div><div class="stt m">内容を確認し、Confluenceに書き込む指示を出す</div></div>
+        <div class="gain">探す・コピペ・貼り付けがゼロに。文脈は毎回Claudeが自分で取りに行く。</div>
+      </div>
+    </div>
+    <div class="pb"><div class="pl">実際に使うプロンプト例</div>
+      <div class="pt">「今月の売上データを渡します。先月の報告書（Confluence pageId: ○○○）と比較して、本社向けの月次報告書を日本語で作成してください。前月比・要因分析・来月の見通しを含めてください。」</div>
+    </div>
+  </div>
+
+  <div class="ba-scene" id="ba-meeting">
+    <div class="trow">
+      <div class="tcrd"><div class="tnum tb">30〜45分</div><div class="tlbl">これまでの所要時間</div></div>
+      <div class="tcrd"><div class="tnum ta">5〜10分</div><div class="tlbl">Claudeを使った場合</div></div>
+    </div>
+    <div class="bag">
+      <div class="bac">
+        <div class="bal be">Before — これまで</div>
+        <div class="stp"><div class="stn">1</div><div class="stt">明日の会議テーマに関連するConfluenceページを検索</div></div>
+        <div class="stp"><div class="stn">2</div><div class="stt">3〜4ページを開いて斜め読み</div></div>
+        <div class="stp"><div class="stn">3</div><div class="stt">メモに要点を書き出す</div></div>
+        <div class="stp"><div class="stn">4</div><div class="stt">「前回の議論ではどうだったっけ？」と再度検索</div></div>
+        <div class="pain">時間をかけた割に「読んだはずなのに頭に入っていない」状態で会議に臨む。</div>
+      </div>
+      <div class="bac af">
+        <div class="bal af">After — Claudeで</div>
+        <div class="stp"><div class="stn ok">1</div><div class="stt m">「明日の○○会議の準備をしたい」とClaudeに伝える</div></div>
+        <div class="stp"><div class="stn ok">2</div><div class="stt m">関連するConfluenceページをClaudeが参照・要約</div></div>
+        <div class="stp"><div class="stn ok">3</div><div class="stt m">「前回の決定事項」「未解決の論点」「確認すべきこと」を整理して提示</div></div>
+        <div class="gain">会議に「把握した状態」で入れる。論点の整理まで済んでいる。</div>
+      </div>
+    </div>
+    <div class="pb"><div class="pl">実際に使うプロンプト例</div>
+      <div class="pt">「明日、○○の戦略会議があります。以下のConfluenceページ（pageId: ○○○）を読んで、①これまでの経緯、②前回決定したこと、③明日議論すべき未解決の論点、を整理してください。」</div>
+    </div>
+  </div>
+
+  <div class="ba-scene" id="ba-plan">
+    <div class="trow">
+      <div class="tcrd"><div class="tnum tb">半日〜1日</div><div class="tlbl">企画骨子ができるまで</div></div>
+      <div class="tcrd"><div class="tnum ta">1〜2時間</div><div class="tlbl">Claudeを使った場合</div></div>
+    </div>
+    <div class="bag">
+      <div class="bac">
+        <div class="bal be">Before — これまで</div>
+        <div class="stp"><div class="stn">1</div><div class="stt">過去の成功・失敗企画をConfluenceで探す</div></div>
+        <div class="stp"><div class="stn">2</div><div class="stt">自分なりに要点を整理してからChatGPTに相談</div></div>
+        <div class="stp"><div class="stn">3</div><div class="stt">社内の文脈を無視した汎用的な提案が返ってくる</div></div>
+        <div class="stp"><div class="stn">4</div><div class="stt">結局自分で一から書く</div></div>
+        <div class="pain">AIが「自社の事情」を知らないので、出てくる提案がズレている。</div>
+      </div>
+      <div class="bac af">
+        <div class="bal af">After — Claudeで</div>
+        <div class="stp"><div class="stn ok">1</div><div class="stt m">「新しいSKUを企画したい」と伝える</div></div>
+        <div class="stp"><div class="stn ok">2</div><div class="stt m">Claudeが過去の企画資料・売上データをConfluenceから参照</div></div>
+        <div class="stp"><div class="stn ok">3</div><div class="stt m">「社内で成功したパターン」を踏まえた企画案を提示・壁打ち</div></div>
+        <div class="gain">「自社の文脈を知っているAI」として使える。提案の質がゼロベースとは段違い。</div>
+      </div>
+    </div>
+    <div class="pb"><div class="pl">実際に使うプロンプト例</div>
+      <div class="pt">「新しい教材SKUの企画を考えたい。過去の成功SKUの企画書（pageId: ○○○）と、直近の売上分析（pageId: ○○○）を参照して、同じ構造で新規企画の骨子を提案してください。」</div>
+    </div>
+  </div>
+</div>
+
+<!-- S3 -->
+<div class="tab-content" id="s3">
+  <div class="hero h3">
+    <div class="hero-ey">Session 3</div>
+    <div class="hero-title">数字を「見る」から<br>「問う」へ</div>
+    <div class="hero-body">ダッシュボードはゴールではなく、AIと対話するための起点。<br>Excelが「問える資産」に変わるまでの4ステップを体感する。</div>
+  </div>
+
+  <div class="sbar">
+    <button class="sbtn active" onclick="goStage(0)">① Excelのまま</button>
+    <button class="sbtn" onclick="goStage(1)">② ダッシュボード化</button>
+    <button class="sbtn" onclick="goStage(2)">③ AIと対話</button>
+    <button class="sbtn" onclick="goStage(3)">④ 次のアクションへ</button>
+  </div>
+
+  <div class="sp active" id="p0">
+    <table class="xt">
+      <thead><tr><th>月</th><th>売上（万円）</th><th>前月比</th><th>目標達成率</th></tr></thead>
+      <tbody>
+        <tr><td>1月</td><td class="n">1,240</td><td class="n ps">+3.2%</td><td class="n ps">102%</td></tr>
+        <tr><td>2月</td><td class="n">1,180</td><td class="n ng">−4.8%</td><td class="n ng">96%</td></tr>
+        <tr><td>3月</td><td class="n">890</td><td class="n ng">−24.6%</td><td class="n ng">73%</td></tr>
+        <tr><td>4月</td><td class="n">1,150</td><td class="n ps">+29.2%</td><td class="n ps">94%</td></tr>
+        <tr><td>5月</td><td class="n">1,310</td><td class="n ps">+13.9%</td><td class="n ps">107%</td></tr>
+        <tr><td>6月</td><td class="n">1,020</td><td class="n ng">−22.1%</td><td class="n ng">83%</td></tr>
+      </tbody>
+    </table>
+    <p class="note">数字は並んでいる。でも「3月と6月に何があったか」は表を見ているだけではわからない。</p>
+    <div class="navr"><button class="navb" onclick="goStage(1)">次へ →</button></div>
+  </div>
+
+  <div class="sp" id="p1">
+    <div class="kr">
+      <div class="kpi k1"><div class="kn">107%</div><div class="kl">最高達成率（5月）</div></div>
+      <div class="kpi k2"><div class="kn">73%</div><div class="kl">最低達成率（3月）</div></div>
+      <div class="kpi k3"><div class="kn">93%</div><div class="kl">上半期平均</div></div>
+    </div>
+    <div style="margin-bottom:1rem;">
+      <div class="br"><div class="bm">1月</div><div class="bbg"><div class="bf bg" style="width:82%"><span class="bv g">1,240万 / 102%</span></div></div></div>
+      <div class="br"><div class="bm">2月</div><div class="bbg"><div class="bf bw" style="width:78%"><span class="bv w">1,180万 / 96%</span></div></div></div>
+      <div class="br"><div class="bm">3月</div><div class="bbg"><div class="bf bd" style="width:59%"><span class="bv d">890万 / 73%</span></div></div></div>
+      <div class="br"><div class="bm">4月</div><div class="bbg"><div class="bf bw" style="width:76%"><span class="bv w">1,150万 / 94%</span></div></div></div>
+      <div class="br"><div class="bm">5月</div><div class="bbg"><div class="bf bg" style="width:87%"><span class="bv g">1,310万 / 107%</span></div></div></div>
+      <div class="br"><div class="bm">6月</div><div class="bbg"><div class="bf bd" style="width:68%"><span class="bv d">1,020万 / 83%</span></div></div></div>
+    </div>
+    <p class="note">パッと見て「3月と6月が落ちている」とわかる。でも「なぜか」はまだわからない。——ここからAIに問う。</p>
+    <div class="navr"><button class="navb" onclick="goStage(2)">次へ →</button></div>
+  </div>
+
+  <div class="sp" id="p2">
+    <div class="cw">
+      <div class="ch">Claude との対話 — ダッシュボードを見ながら</div>
+      <div class="cb">
+        <div class="msg u"><div class="av u">私</div><div class="bub u">3月と6月の売上が大きく落ちています。考えられる原因を教えてください。</div></div>
+        <div class="msg"><div class="av c">C</div><div class="bub c">データと過去のConfluenceレポートを参照しました。<br><br><strong>3月の落ち込み</strong>については、台湾の春節商戦後の反動減と、新学期前の購買様子見が重なったパターンと一致しています。昨年3月も同様の傾向がありました。<br><br><strong>6月の落ち込み</strong>は少し異なります。KOLチャネルの数字だけ6月に急落しており、特定のキャンペーン終了との関連を確認する価値があります。</div></div>
+        <div class="msg u"><div class="av u">私</div><div class="bub u">KOLチャネルについてもう少し詳しく。何が起きていたと思いますか？</div></div>
+        <div class="msg"><div class="av c">C</div><div class="bub c">5月末に主要KOLとのキャンペーン契約が終了していたとすれば、6月の急落と時期が一致します。過去のパターンでは、KOL終了後の翌月は平均<strong>−18〜25%</strong>の落ち込みが見られています。<br><br>次のアクション：①KOL契約の更新状況の確認、②代替チャネル（WEB・直販）の補完効果の試算、の2点を検討することをお勧めします。</div></div>
+      </div>
+    </div>
+    <div class="mcp-box" style="margin-top:1rem;">「数字を見る」から「数字と話す」へ。答えではなく、<strong>次の問い</strong>が出てくるのが正しい使い方。</div>
+    <div class="navr"><button class="navb" onclick="goStage(3)">次へ →</button></div>
+  </div>
+
+  <div class="sp" id="p3">
+    <div class="ag">
+      <div class="ac"><div class="at">KOL契約状況を確認する</div><div class="ab">Claudeが特定した仮説を受け、担当者に確認。「何を確認すべきか」まで絞り込まれている。</div><span class="tag tm" style="margin:8px 0 0;display:inline-block;">Claudeが論点を絞る</span></div>
+      <div class="ac"><div class="at">代替チャネルの補完試算</div><div class="ab">WEB・直販チャネルでどこまで穴埋めできるか、同じダッシュボードで追加分析。</div><span class="tag tm" style="margin:8px 0 0;display:inline-block;">対話を続ける</span></div>
+      <div class="ac"><div class="at">分析結果をConfluenceに保存</div><div class="ab">「この対話内容を月次レポートとしてConfluenceに書いて」——一言で記録完了。</div><span class="tag tc" style="margin:8px 0 0;display:inline-block;">Confluence連携</span></div>
+      <div class="ac"><div class="at">来月の目標と施策を設定</div><div class="ab">原因が特定されたら、Claudeと一緒に来月の数値目標と打ち手の優先順位を整理する。</div><span class="tag tm" style="margin:8px 0 0;display:inline-block;">意思決定の補助</span></div>
+    </div>
+    <div class="mcp-box" style="margin-top:1.2rem;">ダッシュボードは「見るもの」ではなく「<strong>問いを立てる場所</strong>」。GitHub + Netlifyで公開することで、チーム全員がどこからでも同じ数字を見ながらClaudeと対話できる。</div>
+  </div>
+</div>
+
+<!-- S4 -->
+<div class="tab-content" id="s4">
+  <div class="hero h4">
+    <div class="hero-ey">Session 4</div>
+    <div class="hero-title">今日から使える<br>プロンプトテンプレート</div>
+    <div class="hero-body">「何と聞けばいいかわからない」をなくす。<br>そのままコピーして使えるプロンプトを業務シーン別に収録。</div>
+  </div>
+
+  <div class="sec">売上・データ分析</div>
+  <div class="ptg">
+    <div class="ptc">
+      <div class="pth"><div class="pttl">月次売上の要因分析</div><div class="ptcat">データ分析</div></div>
+      <div class="ptb">
+        <div class="ptsc">売上データを渡して「なぜ」を掘り下げたいとき。数字を出すだけでなく、原因の仮説まで出させる。</div>
+        <div class="ptp"><button class="cpbtn" onclick="cp(this,'添付の売上データを分析してください。\n①先月と比べて大きく変動した項目を特定する\n②変動の考えられる要因を3つ以内で仮説として挙げる\n③それぞれの仮説を確認するために必要な追加情報を教える\n結論を先に、詳細は後で示してください。')">コピー</button>
+          添付の売上データを分析してください。<br>①先月と比べて大きく変動した項目を特定する<br>②変動の考えられる要因を3つ以内で仮説として挙げる<br>③それぞれの仮説を確認するために必要な追加情報を教える<br>結論を先に、詳細は後で示してください。</div>
+        <div class="pttip">「結論を先に」を入れるだけで、要点から読める構成になる。</div>
+      </div>
+    </div>
+    <div class="ptc">
+      <div class="pth"><div class="pttl">チャネル別パフォーマンス比較</div><div class="ptcat">データ分析</div></div>
+      <div class="ptb">
+        <div class="ptsc">KOL・WEB・直販など複数チャネルを横断して比較したいとき。</div>
+        <div class="ptp"><button class="cpbtn" onclick="cp(this,'添付データのチャネル別売上を比較してください。\n・各チャネルの成長率・構成比の変化を整理する\n・最も貢献しているチャネルと、課題があるチャネルを特定する\n・来月の優先施策として取るべきチャネルアクションを提案する\n表形式でまとめた後、提案を日本語で記述してください。')">コピー</button>
+          添付データのチャネル別売上を比較してください。<br>・各チャネルの成長率・構成比の変化を整理する<br>・最も貢献しているチャネルと、課題があるチャネルを特定する<br>・来月の優先施策として取るべきチャネルアクションを提案する<br>表形式でまとめた後、提案を日本語で記述してください。</div>
+        <div class="pttip">「表形式→文章」の順を指定すると、見やすく整理された出力になる。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">企画・資料作成</div>
+  <div class="ptg">
+    <div class="ptc">
+      <div class="pth"><div class="pttl">企画骨子の壁打ち</div><div class="ptcat">企画</div></div>
+      <div class="ptb">
+        <div class="ptsc">企画の方向性を固める前に、Claudeに批判的に見てもらうとき。</div>
+        <div class="ptp"><button class="cpbtn" onclick="cp(this,'以下の企画案を批判的に評価してください。\n【企画概要】○○○\n【ターゲット】○○○\n【想定効果】○○○\n\n確認してほしいこと：\n・この前提で見落としているリスクは何か\n・代替アプローチとして検討すべき選択肢はあるか\n・本社に提案する前に強化すべき論点はどこか\n賛成意見より課題指摘を優先してください。')">コピー</button>
+          以下の企画案を批判的に評価してください。<br>【企画概要】○○○　【ターゲット】○○○　【想定効果】○○○<br><br>確認してほしいこと：<br>・この前提で見落としているリスクは何か<br>・代替アプローチとして検討すべき選択肢はあるか<br>・本社に提案する前に強化すべき論点はどこか<br>賛成意見より課題指摘を優先してください。</div>
+        <div class="pttip">「賛成意見より課題指摘を優先」を入れると、褒めるだけのAIにならない。</div>
+      </div>
+    </div>
+    <div class="ptc">
+      <div class="pth"><div class="pttl">本社向けエグゼクティブサマリー</div><div class="ptcat">資料作成</div></div>
+      <div class="ptb">
+        <div class="ptsc">詳細資料を短く・戦略的なトーンに整えて本社向けに仕上げるとき。</div>
+        <div class="ptp"><button class="cpbtn" onclick="cp(this,'以下の内容をベースに、本社経営陣向けのエグゼクティブサマリーを日本語で作成してください。\n【元資料】○○○\n\n条件：\n・全体を400字以内に収める\n・結論→根拠→次のアクションの順で構成する\n・数字は必ず入れる\n・「〜と思われます」などの曖昧表現を避け、断言する文体にする')">コピー</button>
+          以下の内容をベースに、本社経営陣向けのエグゼクティブサマリーを日本語で作成してください。<br>【元資料】○○○<br><br>条件：全体を400字以内、結論→根拠→次のアクションの順、数字を必ず入れる、断言する文体にする</div>
+        <div class="pttip">文体の指定（断言する）を入れると、説得力のある文書になる。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">Confluence連携</div>
+  <div class="ptg">
+    <div class="ptc">
+      <div class="pth"><div class="pttl">Confluenceページを読んで要約する</div><div class="ptcat">Confluence <span class="tag tc">MCP</span></div></div>
+      <div class="ptb">
+        <div class="ptsc">特定のConfluenceページの内容を素早く把握したいとき。pageIdは該当ページのURLから確認できる。</div>
+        <div class="ptp"><button class="cpbtn" onclick="cp(this,'Confluenceのページ（pageId: ○○○）を読んで、以下の3点を日本語でまとめてください。\n①このページが伝えている主な結論\n②決定済みの事項と未決定の事項\n③次のアクションとして明示されていること')">コピー</button>
+          Confluenceのページ（pageId: ○○○）を読んで、以下の3点を日本語でまとめてください。<br>①このページが伝えている主な結論<br>②決定済みの事項と未決定の事項<br>③次のアクションとして明示されていること</div>
+        <div class="pttip">pageIdはConfluenceのURLに含まれる数字列。ページを開いてURLを確認する。</div>
+      </div>
+    </div>
+    <div class="ptc">
+      <div class="pth"><div class="pttl">分析結果をConfluenceに書き込む</div><div class="ptcat">Confluence <span class="tag tc">MCP</span></div></div>
+      <div class="ptb">
+        <div class="ptsc">Claudeと対話した分析結果や会議メモをそのままConfluenceに保存するとき。</div>
+        <div class="ptp"><button class="cpbtn" onclick="cp(this,'今回の分析内容をConfluenceに保存してください。\n保存先：pageId ○○○\n内容：今回の対話で整理した分析結果と次のアクション\n\n形式：\n・見出し：YYYY年MM月DD日 分析記録\n・本文：結論→要因分析→次のアクションの順\n・既存ページの末尾に追記する形で')">コピー</button>
+          今回の分析内容をConfluenceに保存してください。<br>保存先：pageId ○○○<br><br>形式：見出し「YYYY年MM月DD日 分析記録」、本文は結論→要因分析→次のアクションの順、既存ページの末尾に追記する形で</div>
+        <div class="pttip">「末尾に追記」を指定すると、既存コンテンツを上書きせずに記録が積み重なる。</div>
+      </div>
+    </div>
+  </div>
+  <p class="foot">※ プロンプトの○○○はご自身の業務内容に置き換えて使用してください。Confluence連携プロンプトはClaudeにAtlassian MCPが接続されている環境で動作します。</p>
+</div>
+
+<script>
+  function showTab(id,btn){
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function showScene(id,btn){
+    document.querySelectorAll('.ba-scene').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('.ba-tab').forEach(t=>t.classList.remove('active'));
+    document.getElementById('ba-'+id).classList.add('active');
+    btn.classList.add('active');
+  }
+  function goStage(n){
+    document.querySelectorAll('.sp').forEach((p,i)=>p.classList.toggle('active',i===n));
+    document.querySelectorAll('.sbtn').forEach((b,i)=>b.classList.toggle('active',i===n));
+  }
+  function cp(btn,text){
+    navigator.clipboard.writeText(text).then(()=>{
+      btn.textContent='完了 ✓'; btn.classList.add('done');
+      setTimeout(()=>{btn.textContent='コピー';btn.classList.remove('done');},2000);
+    });
+  }
+</script>
+</body>
+</html>
